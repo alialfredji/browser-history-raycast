@@ -10,7 +10,9 @@ Everything stays on your Mac. Only "Ask Claude" sends titles and sites of up to 
 ## Commands
 
 - **Search Browser History**: the list. Empty search shows Today, Yesterday, Last 7 Days, This Month, Earlier.
-- **Refresh Browser History**: reads new visits. Runs by itself every 15 minutes.
+- **Refresh Browser History**: the background job. Runs by itself every 15 minutes; you never need to open it.
+  Search already reads new visits each time it opens. The background run keeps the index current for `bh` and Claude Code,
+  and it is the only way Safari pages reach `bh` (the terminal can't read Safari). Turn it off in Raycast settings if you don't care about that.
 
 | Key | Action |
 |---|---|
@@ -22,6 +24,13 @@ Everything stays on your Mac. Only "Ask Claude" sends titles and sites of up to 
 | `⌘D` | Everything from this site |
 | `⌃X` | Hide this site from results (undo in Hidden Sites) |
 | `⌃⇧X` | Forget this page (the browser keeps its own copy) |
+
+## Ask Claude
+
+- Default model: Haiku (about 2–5 s). Change it in the extension preferences ("Ask Claude Model": Haiku, Sonnet, Opus).
+- On Claude's results, ⌘K → "Ask Again with Sonnet / Opus" tries a stronger model once, or "Change Default Model…".
+- Terminal: `bh ask "…" --model sonnet`.
+- Runs your local `claude` CLI (your Claude login, no API key).
 
 ## Search
 

@@ -1,3 +1,4 @@
+import type React from "react";
 import { Color, Icon, Image, List } from "@raycast/api";
 import { escapeMd, longWhen, plural, shortWhen } from "../lib/format.ts";
 import { faviconFor } from "../lib/store.ts";
@@ -70,6 +71,7 @@ export function PageItem(props: {
   why?: string;
   onChanged?: () => void;
   onSearchSite?: (host: string) => void;
+  extra?: React.ReactNode;
 }) {
   const { page } = props;
   const when = page.rangeLastAt ?? page.lastAt;
@@ -93,6 +95,7 @@ export function PageItem(props: {
           searchText={props.searchText}
           onChanged={props.onChanged}
           onSearchSite={props.onSearchSite}
+          extra={props.extra}
         />
       }
     />

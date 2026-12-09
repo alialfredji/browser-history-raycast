@@ -151,6 +151,11 @@ export function normalizeUrl(raw: string): Normalized | null {
 }
 
 /** Best title to show when the browser saved none. */
+// "(371) Raycast for Developers - YouTube" → drop the unread count some sites put in front.
+export function cleanTitle(title: string): string {
+  return title.replace(/^\(\d+\+?\)\s+/, "").trim();
+}
+
 export function fallbackTitle(url: string, host: string): string {
   try {
     const u = new URL(url);

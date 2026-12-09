@@ -1,3 +1,4 @@
+import type React from "react";
 import { Action, ActionPanel, Icon, Keyboard, showHUD, showToast, Toast } from "@raycast/api";
 import { showFailureToast } from "@raycast/utils";
 import { markdownLink } from "../lib/format.ts";
@@ -29,6 +30,7 @@ export function PageActions(props: {
   onChanged?: () => void;
   onSearchSite?: (host: string) => void;
   inVisits?: boolean;
+  extra?: React.ReactNode;
 }) {
   const { page } = props;
   const { targets } = browsers();
@@ -56,6 +58,7 @@ export function PageActions(props: {
           />
         )}
       </ActionPanel.Section>
+      {props.extra}
       <ActionPanel.Section>
         <Action.CopyToClipboard title="Copy Link" content={page.url} shortcut={Keyboard.Shortcut.Common.Copy} />
         <Action.CopyToClipboard

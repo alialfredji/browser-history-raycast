@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { fallbackTitle, normalizeUrl } from "./normalize.ts";
+import { cleanTitle, fallbackTitle, normalizeUrl } from "./normalize.ts";
 import { faviconDir, indexPath } from "./paths.ts";
 import { rank } from "./rank.ts";
 import { discoverSources } from "./sources.ts";
@@ -91,8 +91,23 @@ export function openIndex(path = indexPath()): DatabaseSync {
   const db = new DatabaseSync(path);
   db.exec("PRAGMA busy_timeout = 8000; PRAGMA cache_size = -65536; PRAGMA synchronous = NORMAL;");
   db.exec(SCHEMA);
+  cleanOldTitles(db);
   if (path === indexPath()) shared = db;
   return db;
+}
+
+// One-time: strip unread counts like "(12) " from titles saved before cleanTitle existed.
+function cleanOldTitles(db: DatabaseSync): void {
+  if (db.prepare("SELECT 1 FROM meta WHERE k = 'titles_clean'").get()) return;
+  const rows = db.prepare("SELECT id, title FROM pages WHERE title GLOB '([0-9]*) *'").all() as {
+    id: number;
+    title: string;
+  }[];
+  const set = db.prepare("UPDATE pages SET title = ? WHERE id = ?");
+  db.exec("BEGIN");
+  for (const r of rows) set.run(cleanTitle(r.title), r.id);
+  db.prepare("INSERT OR REPLACE INTO meta(k, v) VALUES ('titles_clean', 1)").run();
+  db.exec("COMMIT");
 }
 
 type Row = Record<string, unknown>;
@@ -311,7 +326,7 @@ function ingest(db: DatabaseSync, s: Source, rows: RawVisit[]): number {
     db.exec("CREATE TEMP TABLE IF NOT EXISTS touched(id INTEGER PRIMARY KEY); DELETE FROM touched;");
     const touch = db.prepare("INSERT OR IGNORE INTO touched(id) VALUES (?)");
     for (const { n, last, typed, visits } of groups.values()) {
-      const title = (n.kind === "search" ? n.query! : last.title || "").trim().slice(0, 500);
+      const title = cleanTitle(n.kind === "search" ? n.query! : last.title || "").slice(0, 500);
       const first = visits[0].t;
       const id = Number(
         (

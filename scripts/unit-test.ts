@@ -8,7 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 const tmp = mkdtempSync(join(tmpdir(), "bh-test-"));
 process.env.BH_DATA_DIR = join(tmp, "data");
 
-const { normalizeUrl } = await import("../src/lib/normalize.ts");
+const { normalizeUrl, cleanTitle } = await import("../src/lib/normalize.ts");
 const { parseQuery, meaningfulWords } = await import("../src/lib/query.ts");
 const { rank, textScore } = await import("../src/lib/rank.ts");
 const { openArgs, defaultTarget } = await import("../src/lib/open.ts");
@@ -26,6 +26,11 @@ const t = (name: string, fn: () => void) => {
 };
 
 // ------------------------------------------------------------ normalize
+t("drops unread counts in front of titles", () => {
+  assert.equal(cleanTitle("(371) Raycast for Developers - YouTube"), "Raycast for Developers - YouTube");
+  assert.equal(cleanTitle("(99+) Feed | LinkedIn"), "Feed | LinkedIn");
+  assert.equal(cleanTitle("Inbox (8) - Gmail"), "Inbox (8) - Gmail");
+});
 t("strips tracking tags and #part, keeps the page", () => {
   const a = normalizeUrl("https://www.raycast.com/?utm_source=x&gad_source=1#pricing")!;
   const b = normalizeUrl("https://raycast.com/")!;
