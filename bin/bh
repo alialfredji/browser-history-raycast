@@ -1,0 +1,5 @@
+#!/bin/sh
+# bh: search browser history. Runs src/cli.ts with Node's built-in TypeScript support (Node 22.18+).
+DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+NODE="$(command -v node || echo /opt/homebrew/bin/node)"
+exec "$NODE" --no-warnings "$DIR/src/cli.ts" "$@"

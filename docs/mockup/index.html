@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<!--
+  Brief: mockup of the "Browser History" Raycast extension, for Ali to approve before build.
+  Precedence: the window copies Raycast's own look (project style, same as the Convos mockup). The page around it uses base-design.
+  Primary screen: Search Browser History list with preview. Primary action: Enter = open in the same browser and profile.
+  Secondary: Cmd+K actions, Cmd+Y every visit, Cmd+D whole site. Numbers in tables are real (9 Dec); list rows are sample.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<title>Browser History for Raycast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fafafa,#0a0a0a);--ink:light-dark(#171717,#ededed);--ink2:light-dark(#4d4d4d,#a1a1a1);--ink3:light-dark(#6b6b6b,#8a8a8a);
+  --line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));--card:light-dark(#fff,#111);
+  --w-bg:light-dark(#f7f7f8,#1e1e20);--w-ink:light-dark(#1c1c1e,#f2f2f3);--w-ink2:light-dark(#6e6e73,#9c9ca2);--w-line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.08));
+  --w-sel:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.09));--w-bar:light-dark(#efeff1,#232326);--w-pop:light-dark(#fff,#2a2a2d);--kbd:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1));
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/20px Geist,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:960px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.03em;margin:0 0 6px}
+h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.02em;margin:48px 0 12px}
+.lead{color:var(--ink2);margin:0 0 28px;font-size:15px;line-height:22px}
+.hint{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--ink3);font-size:13px;margin:14px 2px 0}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.try button{font:500 13px/18px "Geist Mono",ui-monospace,monospace;color:var(--ink);background:var(--card);border:0;border-radius:8px;padding:8px 12px;min-height:36px;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.try button:hover{box-shadow:0 0 0 1px var(--ink3)}
+kbd{font:500 11px/16px "Geist Mono",ui-monospace,monospace;padding:1px 5px;border-radius:5px;background:var(--kbd);color:inherit}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--ink3);font-size:12px;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:500;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}th.n{text-align:right}
+.muted{color:var(--ink2)}
+ol.smart{padding:0;margin:0;list-style:none;counter-reset:s}
+ol.smart li{counter-increment:s;padding:10px 0 10px 32px;border-bottom:1px solid var(--line);position:relative}
+ol.smart li::before{content:counter(s);position:absolute;left:0;top:10px;width:20px;height:20px;border-radius:6px;background:var(--kbd);font-size:12px;font-weight:600;display:grid;place-items:center}
+ol.smart b{font-weight:600}
+ul.steps{list-style:none;padding:0;margin:0}
+ul.steps li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+ul.steps li::before{content:"";flex:none;width:14px;height:14px;margin-top:3px;border-radius:4px;box-shadow:0 0 0 1.5px var(--ink3) inset}
+.phase{font-size:13px;color:var(--ink3);font-weight:500;margin:22px 0 2px}
+.decide{display:grid;gap:10px}
+.decide div{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px var(--line)}
+.decide b{display:block;font-weight:600;margin-bottom:2px}
+pre.flow{background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:12px;padding:16px;overflow:auto;font:12.5px/19px "Geist Mono",monospace;color:var(--ink2)}
+
+/* ---------- Raycast window ---------- */
+.rc{width:100%;height:540px;background:var(--w-bg);color:var(--w-ink);border-radius:12px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 1px var(--w-line),0 24px 60px -12px rgba(0,0,0,.35);display:flex;flex-direction:column;
+  font:13px/18px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;outline:none}
+.rc-top{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;border-bottom:1px solid var(--w-line)}
+.rc-back{width:26px;height:26px;border-radius:7px;background:var(--kbd);display:none;place-items:center;color:var(--w-ink2);border:0;cursor:pointer}
+.rc.reading .rc-back{display:grid}
+.rc-top input{flex:1;background:none;border:0;outline:0;color:var(--w-ink);font:inherit;font-size:18px;line-height:24px;min-width:0}
+.rc-top input::placeholder{color:var(--w-ink2)}
+.rc-top select{appearance:none;background:var(--kbd);color:var(--w-ink);border:0;border-radius:7px;font:inherit;font-size:12.5px;padding:5px 26px 5px 10px;max-width:46%;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 13px) 12px,calc(100% - 9px) 12px;background-size:4px 4px;background-repeat:no-repeat;cursor:pointer}
+.rc-body{flex:1;display:flex;min-height:0}
+.rc-list{width:44%;flex:none;overflow-y:auto;padding:6px 8px;border-right:1px solid var(--w-line)}
+.sec{font-size:11.5px;font-weight:600;color:var(--w-ink2);padding:10px 8px 4px;display:flex;gap:6px}
+.sec i{font-style:normal;font-weight:400}
+.row{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;border-radius:8px;cursor:default}
+.row.sel{background:var(--w-sel)}
+.fav{width:18px;height:18px;border-radius:5px;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.fav.s{background:none!important;color:var(--w-ink2)}
+.row .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t em{font-style:normal;color:var(--w-ink2)}
+.bdot{width:18px;height:18px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.row .a{color:var(--w-ink2);font-size:12px;flex:none;min-width:38px;text-align:right}
+.empty{padding:40px 16px;text-align:center;color:var(--w-ink2)}
+.rc-detail{flex:1;min-width:0;display:flex;flex-direction:column}
+.md{flex:1;overflow-y:auto;padding:16px 20px}
+.md h3{margin:0 0 6px;font-size:17px;line-height:22px;font-weight:600}
+.md .url{font:12px/17px "Geist Mono",ui-monospace,monospace;color:var(--w-ink2);word-break:break-all;margin:0 0 14px}
+.md .note{font-size:12.5px;color:var(--w-ink2);margin:0 0 8px}
+mark{background:rgba(255,200,0,.35);color:inherit;border-radius:3px;padding:0 1px}
+.meta{flex:none;border-top:1px solid var(--w-line);padding:8px 20px 10px;display:grid;grid-template-columns:96px 1fr;gap:5px 12px;font-size:12.5px}
+.meta dt{color:var(--w-ink2)}.meta dd{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;padding:0 6px;border-radius:5px;background:var(--kbd);margin-right:4px}
+.rc-bar{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;background:var(--w-bar);border-top:1px solid var(--w-line);font-size:12.5px}
+.rc-bar .brand{display:flex;align-items:center;gap:8px;color:var(--w-ink2);flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.rc-bar button{background:none;border:0;color:var(--w-ink);font:inherit;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.rc-bar button:hover{background:var(--w-sel)}
+.rc-bar .sep{width:1px;height:16px;background:var(--w-line)}
+.logo{width:18px;height:18px;border-radius:5px;background:#ff6363;display:grid;place-items:center;color:#fff;flex:none}
+.pop{position:absolute;right:10px;bottom:46px;width:340px;background:var(--w-pop);border-radius:12px;box-shadow:0 0 0 1px var(--w-line),0 16px 40px rgba(0,0,0,.35);padding:6px;display:none}
+.rc.actions .pop{display:block}
+.pop .h{font-size:11.5px;font-weight:600;color:var(--w-ink2);padding:6px 8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;border-radius:7px;cursor:default}
+.act span{flex:1}.act:hover,.act.sel{background:var(--w-sel)}
+.hud{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:var(--w-pop);box-shadow:0 0 0 1px var(--w-line),0 10px 30px rgba(0,0,0,.3);
+  padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+.hud.on{opacity:1}
+.read{display:none;flex:1;overflow-y:auto;padding:18px 28px}
+.rc.reading .read{display:block}.rc.reading .rc-body{display:none}
+.read .v{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--w-line);align-items:center}
+.read .v span:first-child{width:150px;color:var(--w-ink2);flex:none}
+@media (max-width:720px){.rc{height:860px}.rc-top select{font-size:16px}.rc-top input{font-size:16px}.rc-bar{height:48px}.rc-bar button{min-height:40px}
+  table,tbody,tr,td{display:block}tr:first-child{display:none}td{border:0;padding:2px 0;text-align:left!important}tr{padding:10px 0;border-bottom:1px solid var(--line)}
+  .rc-body{flex-direction:column}.rc-list{width:100%;height:48%;border-right:0;border-bottom:1px solid var(--w-line)}
+  .meta{grid-template-columns:84px 1fr}.rc-bar .brand span{display:none}#plabel{max-width:46vw;overflow:hidden;text-overflow:ellipsis}.rc-bar .sep{display:none}.pop{width:calc(100% - 20px)}.try button{min-height:44px}}
+@media (max-width:420px){.al{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Browser History for Raycast</h1>
+  <p class="lead">Plan and clickable mockup. Search every page you visited in Chrome, Arc, Brave and Safari from one window. Enter opens it in the browser and profile it came from.</p>
+
+  <div class="rc" id="rc" tabindex="-1" aria-label="Raycast mockup">
+    <div class="rc-top">
+      <button class="rc-back" id="back" aria-label="Back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <input id="q" placeholder="Search history…" autocomplete="off" spellcheck="false" aria-label="Search">
+      <select id="src" aria-label="Browser"></select>
+    </div>
+    <div class="rc-body">
+      <div class="rc-list" id="list" role="listbox"></div>
+      <div class="rc-detail"><div class="md" id="md"></div><dl class="meta" id="meta"></dl></div>
+    </div>
+    <div class="read" id="read"></div>
+    <div class="rc-bar">
+      <div class="brand"><div class="logo"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><span id="crumb">Search Browser History</span></div>
+      <button id="primary"><span id="plabel">Open</span> <kbd>↵</kbd></button>
+      <div class="sep"></div>
+      <button id="openActions" aria-label="Actions"><span class="al">Actions</span> <kbd>⌘</kbd><kbd>K</kbd></button>
+    </div>
+    <div class="pop" id="pop"></div>
+    <div class="hud" id="hud"></div>
+  </div>
+  <div class="hint"><span>Click the window, then:</span><span>type</span><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span>
+    <span><kbd>⌘K</kbd> actions</span><span><kbd>⌘Y</kbd> every visit</span><span><kbd>⌘D</kbd> whole site</span><span><kbd>esc</kbd> back</span></div>
+  <div class="try" aria-label="Try a search"><span class="hint" style="margin:0;align-self:center">Try:</span>
+    <button data-q="rms 2830">rms 2830</button><button data-q="rayc list">rayc list</button><button data-q="pull yesterday">pull yesterday</button>
+    <button data-q="site:github">site:github</button><button data-q="sqlite">sqlite</button><button data-q="agents 2025">agents 2025</button></div>
+  <p class="hint" style="margin-top:10px">List rows are sample data. Counts in the tables below are real, read from this Mac on 9 Dec.</p>
+
+  <h2>What makes it smart</h2>
+  <ol class="smart">
+    <li><b>Part words, any order.</b> <code>rayc list</code> finds “Raycast API: List”. Title, link and site are searched together.</li>
+    <li><b>Ranked like the address bar.</b> Best match first, then pages you visit often and lately. Pages you typed by hand rank higher.</li>
+    <li><b>Time words.</b> <code>yesterday</code>, <code>last week</code>, <code>november</code>, <code>2025</code> filter the list and drop out of the search.</li>
+    <li><b>Site filter.</b> <code>site:github</code>, or <kbd>⌘D</kbd> on any row.</li>
+    <li><b>One row per page.</b> Copies that only differ by <code>#part</code> or tracking tags merge (about 2,200 in Chrome Personal). Same page in two browsers shows “Also in”.</li>
+    <li><b>Noise hidden.</b> Login, redirect, OAuth and embedded frame pages are left out (about 2,000 in Chrome Personal).</li>
+    <li><b>Your Google searches are rows.</b> Enter searches again. 915 in Chrome, 2,019 in Arc.</li>
+  </ol>
+
+  <h2>What's on this Mac</h2>
+  <table>
+    <tr><th>Browser · profile</th><th class="n">Pages</th><th class="n">Visits</th><th>Covers</th></tr>
+    <tr><td>Chrome · Personal</td><td class="n">18,948</td><td class="n">45,221</td><td class="muted">Jan 2026 to today</td></tr>
+    <tr><td>Chrome · IKEA</td><td class="n">1,835</td><td class="n">4,197</td><td class="muted">Mar to Jun 2026</td></tr>
+    <tr><td>Chrome · Socials test</td><td class="n">263</td><td class="n">662</td><td class="muted">Sep to Nov 2026</td></tr>
+    <tr><td>Arc · Ali Alfredji</td><td class="n">32,984</td><td class="n">130,659</td><td class="muted">Sep 2024 to Jun 2026</td></tr>
+    <tr><td>Arc · Mysocial</td><td class="n">3,060</td><td class="n">7,567</td><td class="muted">Dec 2024 to Jan 2026</td></tr>
+    <tr><td>Brave · Work</td><td class="n">123</td><td class="n">196</td><td class="muted">Sep to Nov 2026</td></tr>
+    <tr><td>Safari</td><td class="n">?</td><td class="n">?</td><td class="muted">Locked until Raycast gets Full Disk Access</td></tr>
+  </table>
+  <p class="muted" style="margin-top:12px">About 57,000 pages before Safari. Left out: the agent Brave in <code>~/.agent-browser</code>, empty Chrome profiles, an old Chromium. New profiles show up by themselves.</p>
+
+  <h2>Where Enter takes you</h2>
+  <table>
+    <tr><th>From</th><th>Enter does</th></tr>
+    <tr><td>Chrome profile</td><td>Opens in that Chrome profile. IKEA links open in IKEA.</td></tr>
+    <tr><td>Brave profile</td><td>Opens in that Brave profile.</td></tr>
+    <tr><td>Safari</td><td>Opens in Safari.</td></tr>
+    <tr><td>Arc</td><td>My pick: Chrome · Personal, since you left Arc in June. <kbd>⌘O</kbd> still opens it in Arc.</td></tr>
+  </table>
+
+  <h2>How it's built</h2>
+<pre class="flow">Raycast extension   (TypeScript + @raycast/api)
+     │ searches
+     ▼
+own index           (one SQLite file, part-word full-text search)
+     │ refreshed every 15 min, only new visits
+     ▼
+Chrome · Arc · Brave "History" files · Safari History.db</pre>
+  <p class="muted">Browsers lock their history file while open, so we read a copy. Icons come from the browsers' own icon cache. Everything stays on your Mac. Target: under 50 ms per keystroke on 57,000 pages.</p>
+
+  <h2>Build steps</h2>
+  <div class="phase">Phase 1 · one list, every browser</div>
+  <ul class="steps">
+    <li>Scaffold with preferences: which browsers, show noise.</li>
+    <li>Find browsers and profiles. Skip the agent Brave.</li>
+    <li>Index: copy, read new visits, save. Tested on copies of your real history.</li>
+    <li>List with sections, browser dropdown, preview pane.</li>
+    <li>Enter opens in the same browser and profile. Copy actions.</li>
+  </ul>
+  <div class="phase">Phase 2 · smart search</div>
+  <ul class="steps">
+    <li>Ranking by match, visits, recency and typed.</li>
+    <li>Time words and <code>site:</code>.</li>
+    <li>Merge copies, hide noise, Google searches as rows.</li>
+    <li>Every visit (<kbd>⌘Y</kbd>), whole site (<kbd>⌘D</kbd>), hide site.</li>
+    <li>Background refresh every 15 minutes. Safari.</li>
+  </ul>
+  <div class="phase">Phase 3 · only if you want it</div>
+  <ul class="steps"><li>“Ask Claude to find it” when you describe a page in words. Uses your local <code>claude -p</code>.</li>
+    <li>A small CLI so Claude Code can search your history too.</li></ul>
+
+  <h2>Decide before I build</h2>
+  <div class="decide">
+    <div><b>1. Arc</b><span class="muted">Include its 33,000 pages back to Sep 2024? My pick: yes, and open them in Chrome · Personal.</span></div>
+    <div><b>2. Safari</b><span class="muted">Give Raycast Full Disk Access so Safari is in? My pick: yes, in Phase 2.</span></div>
+    <div><b>3. Ask Claude fallback</b><span class="muted">My pick: later, after a week with v1.</span></div>
+  </div>
+</main>
+
+<script>
+const B={chrome:{c:'#1a73e8',l:'C',n:'Chrome'},arc:{c:'#e3428f',l:'A',n:'Arc'},brave:{c:'#fb542b',l:'B',n:'Brave'},safari:{c:'#0a84ff',l:'S',n:'Safari'}};
+const SRC=[['','All Browsers'],['chrome|Personal','Chrome · Personal'],['chrome|IKEA','Chrome · IKEA'],['chrome|Socials test','Chrome · Socials test'],['arc|Ali Alfredji','Arc · Ali Alfredji'],['arc|Mysocial','Arc · Mysocial'],['brave|Work','Brave · Work'],['safari|','Safari']];
+const FAV={'github.com':['#24292f','G'],'claude.ai':['#d97757','C'],'developers.raycast.com':['#ff6363','R'],'sqlite.org':['#0f80cc','S'],'linkedin.com':['#0a66c2','in'],
+ 'admin.shopify.com':['#5e8e3e','S'],'developers.cloudflare.com':['#f38020','C'],'support.apple.com':['#6e6e73',''],'console.aws.amazon.com':['#ff9900','A'],
+ 'nextjs.org':['#000','N'],'anthropic.com':['#cc785c','A'],'app.mysocial.io':['#7c3aed','m'],'youtube.com':['#ff0000','▶'],'substack.com':['#ff6719','S'],'nodejs.org':['#5fa04e','N']};
+const NOW=new Date('2026-12-09T16:00:00');
+// b=browser, p=profile, at=last visit, v=visits, ty=typed, also=other browsers, m=merged copies, s=search query
+const H=[
+ {t:'Raycast API: List',u:'https://developers.raycast.com/api-reference/user-interface/list',b:'chrome',p:'Personal',at:'2026-12-09T15:42',v:6,ty:0,first:'2026-11-24'},
+ {s:'sqlite fts5 trigram tokenizer',b:'chrome',p:'Personal',at:'2026-12-09T15:31',v:1},
+ {t:'SQLite FTS5 Extension',u:'https://sqlite.org/fts5.html',b:'chrome',p:'Personal',at:'2026-12-09T15:33',v:3,ty:0,also:['Arc · Ali Alfredji'],first:'2025-03-02'},
+ {t:'Convos for Raycast',u:'https://claude.ai/artifact/HCiK6A3g5RzT5aCHwtz2b5',b:'chrome',p:'Personal',at:'2026-12-09T14:58',v:4,ty:0,m:2,first:'2026-12-09'},
+ {t:'KPS-4341: chore: move SharedSecrets to CDK and Node 24 · Pull Request #2830 · inter-ikea/cbf-re-ipex-kp-rms',u:'https://github.com/inter-ikea/cbf-re-ipex-kp-rms/pull/2830',b:'chrome',p:'IKEA',at:'2026-12-09T13:10',v:5,ty:0,first:'2026-12-08'},
+ {t:'docs(linkedin): study, playbook and 8-week queue · Pull Request #3 · alialfredji/platform-patterns',u:'https://github.com/alialfredji/platform-patterns/pull/3',b:'chrome',p:'Personal',at:'2026-12-09T11:20',v:4,ty:0,first:'2026-12-08'},
+ {t:"Ali's Desk",u:'https://claude.ai/artifact/P7Q3yjQejpkpsB13vqyPhv',b:'chrome',p:'Personal',at:'2026-12-08T21:40',v:30,ty:4,m:6,first:'2026-11-30'},
+ {t:'KPS-4349: Remove old RangeCopy code · Pull Request #706 · inter-ikea/cbf-re-ipex-kp-infra',u:'https://github.com/inter-ikea/cbf-re-ipex-kp-infra/pull/706',b:'chrome',p:'IKEA',at:'2026-12-08T16:05',v:7,ty:0,first:'2026-12-08'},
+ {s:'raycast open url in chrome profile',b:'chrome',p:'Personal',at:'2026-12-08T10:12',v:1},
+ {t:'Contact form: ask the right things once · Pull Request #84 · alialfredji/studio-site',u:'https://github.com/alialfredji/studio-site/pull/84',b:'chrome',p:'Personal',at:'2026-12-08T09:30',v:2,ty:0,first:'2026-12-08'},
+ {t:'Products · Zaylas · Shopify',u:'https://admin.shopify.com/store/zaylas/products',b:'chrome',p:'Personal',at:'2026-12-06T19:02',v:41,ty:6,first:'2026-02-11'},
+ {t:'Cloudflare Tunnel · Cloudflare One docs',u:'https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/',b:'brave',p:'Work',at:'2026-12-05T14:20',v:3,ty:0,first:'2026-10-01'},
+ {t:'Building Raycast extensions with React, start to finish',u:'https://www.youtube.com/watch?v=sample',b:'chrome',p:'Personal',at:'2026-12-03T22:10',v:1,ty:0,first:'2026-12-03'},
+ {t:'Control access to files and folders on Mac · Apple Support',u:'https://support.apple.com/guide/mac-help/control-access-to-files-and-folders',b:'safari',p:'',at:'2026-11-27T12:08',v:2,ty:0,first:'2026-11-27'},
+ {t:'Node.js · SQLite (node:sqlite)',u:'https://nodejs.org/api/sqlite.html',b:'chrome',p:'Personal',at:'2026-11-20T09:15',v:2,ty:0,first:'2026-11-20'},
+ {t:'Lambda · Function URLs · AWS Console',u:'https://eu-west-1.console.aws.amazon.com/lambda/home#/functions',b:'chrome',p:'IKEA',at:'2026-06-12T10:40',v:18,ty:2,first:'2026-03-25'},
+ {t:'App Router: Getting Started · Next.js',u:'https://nextjs.org/docs/app/getting-started',b:'arc',p:'Ali Alfredji',at:'2026-03-14T20:02',v:14,ty:1,first:'2025-01-10'},
+ {t:'Dashboard · mysocial',u:'https://app.mysocial.io/dashboard',b:'arc',p:'Mysocial',at:'2026-01-19T22:31',v:212,ty:38,first:'2024-12-07'},
+ {t:'Building effective agents · Anthropic',u:'https://www.anthropic.com/engineering/building-effective-agents',b:'arc',p:'Ali Alfredji',at:'2025-10-02T08:44',v:5,ty:0,also:['Chrome · Personal'],first:'2025-01-04'},
+ {s:'chrome history visit_time format',b:'arc',p:'Ali Alfredji',at:'2025-09-18T13:00',v:1},
+];
+H.forEach(h=>{h.d=h.s?'google.com':new URL(h.u).hostname.replace(/^www\.|^eu-west-1\./,'');if(h.s){h.t='You searched: '+h.s;h.u='https://www.google.com/search?q='+encodeURIComponent(h.s)}h.date=new Date(h.at)});
+const MON=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const $=id=>document.getElementById(id), rc=$('rc');
+$('src').innerHTML=SRC.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+let view=[], sel=0, actSel=0, secs=[];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const daysAgo=d=>Math.floor((new Date(NOW.toDateString())-new Date(d.toDateString()))/864e5);
+const prof=h=>B[h.b].n+(h.p?' · '+h.p:'');
+const target=h=>h.b==='arc'?'Chrome · Personal':h.s?'Chrome · Personal':prof(h);
+function when(d,long){const n=daysAgo(d),hm=d.toTimeString().slice(0,5);
+  if(n===0)return long?'Today '+hm:hm; if(n===1)return long?'Yesterday '+hm:'Yday';
+  if(n<7)return d.toLocaleDateString('en-GB',{weekday:'short'})+(long?' '+hm:'');
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',...(d.getFullYear()!==NOW.getFullYear()?{year:'numeric'}:{})})}
+function parse(raw){ // pull out time words and site:, keep the rest as search words
+  let q=' '+raw.toLowerCase()+' ', f=[], test=null, site=null;
+  const take=(re,label,fn)=>{if(re.test(q)){q=q.replace(re,' ');f.push(label);test=fn}};
+  take(/\stoday\s/,'today',d=>daysAgo(d)===0);
+  take(/\syesterday\s/,'yesterday',d=>daysAgo(d)===1);
+  take(/\s(this|last) week\s/,'last 7 days',d=>daysAgo(d)<7);
+  MON.forEach((m,i)=>take(new RegExp('\\s('+m+'|'+m.slice(0,3)+')\\s'),m[0].toUpperCase()+m.slice(1),d=>d.getMonth()===i));
+  const y=q.match(/\s(20\d\d)\s/); if(y){q=q.replace(y[0],' ');f.push(y[1]);const p=test;test=d=>d.getFullYear()===+y[1]&&(!p||p(d))}
+  const s=q.match(/\ssite:(\S+)\s/); if(s){q=q.replace(s[0],' ');site=s[1];f.push('site: '+site)}
+  return {words:q.trim().split(/\s+/).filter(Boolean),f,test,site}}
+function hl(s,words){s=esc(s);if(!words.length)return s;
+  const re=new RegExp('('+words.map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');return s.replace(re,'<mark>$1</mark>')}
+function render(){
+  const P=parse($('q').value), src=$('src').value;
+  let r=H.filter(h=>(!src||src===h.b+'|'+h.p)&&(!P.test||P.test(h.date))&&(!P.site||h.d.includes(P.site)));
+  if(P.words.length){
+    r=r.filter(h=>P.words.every(w=>(h.t+' '+h.u).toLowerCase().includes(w)));
+    r.forEach(h=>h.score=P.words.reduce((a,w)=>a+(h.t.toLowerCase().includes(w)?3:1),0)+Math.log2(h.v+1)+h.ty*.5+Math.max(0,30-daysAgo(h.date))/10);
+    r.sort((a,b)=>b.score-a.score);
+    const pages=r.filter(h=>!h.s), srch=r.filter(h=>h.s);
+    secs=[['Best Matches',pages],['Your Searches',srch]];
+  } else if(P.f.length){r.sort((a,b)=>b.date-a.date);secs=[['Results',r]]}
+  else{r.sort((a,b)=>b.date-a.date);const g=n=>n===0?'Today':n===1?'Yesterday':n<7?'Last 7 Days':'Earlier';
+    secs=[];r.forEach(h=>{const k=g(daysAgo(h.date));(secs.find(s=>s[0]===k)||secs[secs.push([k,[]])-1])[1].push(h)})}
+  secs=secs.filter(s=>s[1].length); view=secs.flatMap(s=>s[1]);
+  if(sel>=view.length)sel=Math.max(0,view.length-1);
+  let html='',i=0; const sub=P.f.join(' · ');
+  secs.forEach(([name,items],k)=>{html+=`<div class="sec">${name}<i>${items.length}${k===0&&sub?' · '+esc(sub):''}</i></div>`;
+    items.forEach(h=>{const f=FAV[h.d]||['#8e8e93',h.d[0].toUpperCase()];
+      html+=`<div class="row${i===sel?' sel':''}" role="option" data-i="${i}">`+(h.s?`<div class="fav s"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>`:`<div class="fav" style="background:${f[0]}">${f[1]}</div>`)+
+      `<div class="t">${hl(h.s?h.s:h.t,P.words)}${h.s?' <em>· Google</em>':''}</div><div class="bdot" style="background:${B[h.b].c}" title="${prof(h)}">${B[h.b].l}</div><div class="a">${when(h.date)}</div></div>`;i++})});
+  if(!view.length){const long=P.words.length>=3;
+    html=`<div class="empty">Nothing matches${sub?' '+esc(sub):''}.<br>${long?'Phase 3: <b>Ask Claude to find it</b> would try here.':'Try fewer letters, or All Browsers.'}</div>`}
+  $('list').innerHTML=html; detail(P.words);
+  $('list').querySelector('.sel')?.scrollIntoView({block:'nearest'});
+}
+function detail(words=[]){
+  const h=view[sel];
+  if(!h){$('md').innerHTML='';$('meta').innerHTML='';$('plabel').textContent='Open';return}
+  $('md').innerHTML=`<h3>${hl(h.s?'You searched “'+h.s+'”':h.t,words)}</h3><p class="url">${hl(h.u,words)}</p>`+
+    (h.m?`<p class="note">${h.m+1} copies of this page merged (different #part or tracking tags).</p>`:'')+
+    (h.b==='arc'?`<p class="note">From Arc. Opens in Chrome · Personal. <kbd>⌘O</kbd> to pick Arc.</p>`:'');
+  $('meta').innerHTML=`<dt>From</dt><dd><span class="tag">${prof(h)}</span>${(h.also||[]).map(a=>`<span class="tag">${a}</span>`).join('')}</dd>
+    <dt>Last visit</dt><dd>${when(h.date,true)}</dd><dt>Visits</dt><dd>${h.v}${h.ty?` · typed ${h.ty}×`:''}</dd>${h.first?`<dt>First seen</dt><dd>${when(new Date(h.first))}</dd>`:''}<dt>Site</dt><dd class="mono">${h.d}</dd>`;
+  $('plabel').textContent=h.s?'Search Google Again':'Open in '+target(h);
+}
+function actions(h){return [[h.s?'Search Google Again':'Open in '+target(h),'↵'],['Open in Another Browser…','⌘ O'],['Copy Link','⌘ ⇧ C'],['Copy as Markdown Link','⌘ ⇧ M'],
+  ['Copy Title','⌘ ⇧ .'],['Show Every Visit','⌘ Y'],['Show Everything From '+h.d,'⌘ D'],['Hide '+h.d+' From Results','⌃ X']]}
+function hud(t){const e=$('hud');e.textContent=t;e.classList.add('on');clearTimeout(hud.t);hud.t=setTimeout(()=>e.classList.remove('on'),1700)}
+function run(label){const h=view[sel];if(!h)return;closeActions();
+  if(label==='Show Every Visit')return visits();
+  if(label.startsWith('Show Everything')){$('q').value='site:'+h.d;sel=0;render();$('q').focus();return}
+  if(label.startsWith('Copy'))return hud(label.replace('Copy ','Copied '));
+  if(label.startsWith('Hide'))return hud(h.d+' hidden. Undo in preferences.');
+  if(label.startsWith('Open in Another'))return hud('Picker: Chrome · Personal, Chrome · IKEA, Arc, Brave · Work, Safari');
+  hud(label+'…  (window closes)')}
+function openActions(){const h=view[sel];if(!h)return;actSel=0;
+  $('pop').innerHTML=`<div class="h">${esc(h.t)}</div>`+actions(h).map(([l,k],i)=>`<div class="act${i===0?' sel':''}" data-l="${esc(l)}"><span>${esc(l)}</span>${k.split(' ').map(x=>`<kbd>${x}</kbd>`).join('')}</div>`).join('');rc.classList.add('actions')}
+function closeActions(){rc.classList.remove('actions')}
+function visits(){const h=view[sel];if(!h)return;rc.classList.add('reading');$('crumb').textContent='Every visit';
+  const rows=[];let d=new Date(h.date);const all=[prof(h),...(h.also||[])];
+  for(let k=0;k<Math.min(h.v,8);k++){rows.push(`<div class="v"><span>${when(d,true)}</span><span class="tag">${all[k%all.length]}</span></div>`);d=new Date(d-(k%3?3.6e6*5:864e5*2))}
+  $('read').innerHTML=`<div class="md" style="padding:0"><h3>${esc(h.t)}</h3><p class="url">${esc(h.u)}</p>${rows.join('')}${h.v>8?`<p class="note" style="margin-top:10px">${h.v-8} older visits…</p>`:''}</div>`}
+function back(){rc.classList.remove('reading');$('crumb').textContent='Search Browser History';$('q').focus()}
+$('q').addEventListener('input',()=>{sel=0;render()});
+$('src').addEventListener('change',()=>{sel=0;render();$('q').focus()});
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r){sel=+r.dataset.i;render();$('q').focus()}});
+$('list').addEventListener('dblclick',e=>{if(e.target.closest('.row'))run(actions(view[sel])[0][0])});
+$('primary').onclick=()=>view[sel]&&run(actions(view[sel])[0][0]);
+$('openActions').onclick=()=>rc.classList.contains('actions')?closeActions():openActions();
+$('pop').addEventListener('click',e=>{const a=e.target.closest('.act');if(a)run(a.dataset.l)});
+$('back').onclick=back;
+document.querySelectorAll('.try button').forEach(b=>b.onclick=()=>{back();$('q').value=b.dataset.q;sel=0;render();$('q').focus()});
+rc.addEventListener('mousedown',e=>{if(!e.target.closest('select,button,.pop'))setTimeout(()=>$('q').focus())});
+document.addEventListener('keydown',e=>{
+  if(!rc.contains(document.activeElement))return;
+  const mod=e.metaKey||e.ctrlKey, k=e.key.toLowerCase(), pop=rc.classList.contains('actions');
+  if(mod&&k==='k'){e.preventDefault();pop?closeActions():openActions();return}
+  if(e.key==='Escape'){e.preventDefault();if(pop)closeActions();else if(rc.classList.contains('reading'))back();else if($('q').value){$('q').value='';render()}return}
+  if(pop){const items=[...$('pop').querySelectorAll('.act')];
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();actSel=(actSel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items.forEach((x,i)=>x.classList.toggle('sel',i===actSel))}
+    if(e.key==='Enter'){e.preventDefault();run(items[actSel].dataset.l)}return}
+  if(mod&&k==='y'){e.preventDefault();visits();return}
+  if(mod&&k==='d'){e.preventDefault();run('Show Everything');return}
+  if(mod&&k==='o'){e.preventDefault();run('Open in Another Browser…');return}
+  if(e.key==='Enter'){e.preventDefault();view[sel]&&run(actions(view[sel])[0][0]);return}
+  if(rc.classList.contains('reading'))return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.min(view.length-1,Math.max(0,sel+(e.key==='ArrowDown'?1:-1)));render()}
+});
+render();
+</script>
+</body>
+</html>

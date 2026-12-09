@@ -1,0 +1,96 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "browser-history",
+  "title": "Browser History",
+  "description": "Search every page you visited in Chrome, Arc, Brave and Safari, across all profiles, in one list. Enter opens it in the browser and profile it came from. Ask Claude when you only remember what it was about.",
+  "icon": "icon.png",
+  "author": "alialfredji",
+  "categories": ["Productivity", "Web"],
+  "license": "MIT",
+  "platforms": ["macOS"],
+  "commands": [
+    {
+      "name": "search-browser-history",
+      "title": "Search Browser History",
+      "subtitle": "Browser History",
+      "description": "Search history from every browser and profile. Part words, any order, time words like yesterday or november, site:github.",
+      "mode": "view",
+      "keywords": ["history", "chrome", "arc", "brave", "safari", "visited", "link", "tabs", "bh"]
+    },
+    {
+      "name": "refresh-browser-history",
+      "title": "Refresh Browser History",
+      "subtitle": "Browser History",
+      "description": "Reads new visits from every browser into the search index. Runs by itself every 15 minutes.",
+      "mode": "no-view",
+      "interval": "15m"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "arcOpensIn",
+      "title": "Open Arc Pages In",
+      "description": "Where Enter opens pages you visited in Arc.",
+      "type": "dropdown",
+      "required": false,
+      "default": "chrome",
+      "data": [
+        { "title": "Chrome (first profile)", "value": "chrome" },
+        { "title": "Arc", "value": "arc" }
+      ]
+    },
+    {
+      "name": "showNoise",
+      "title": "Noise",
+      "label": "Show login, redirect and OAuth pages",
+      "description": "Hidden by default so results stay clean.",
+      "type": "checkbox",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "askModel",
+      "title": "Ask Claude Model",
+      "description": "Model for Ask Claude to Find It. Haiku is fastest.",
+      "type": "dropdown",
+      "required": false,
+      "default": "haiku",
+      "data": [
+        { "title": "Haiku (fast)", "value": "haiku" },
+        { "title": "Sonnet", "value": "sonnet" },
+        { "title": "Opus", "value": "opus" }
+      ]
+    },
+    {
+      "name": "claudePath",
+      "title": "Claude CLI Path",
+      "description": "Leave empty to find it in ~/.local/bin or Homebrew.",
+      "type": "textfield",
+      "required": false,
+      "placeholder": "~/.local/bin/claude"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.13.1",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.1.1",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5",
+    "react": "^19.3.1",
+    "typescript": "^5.4.5"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --no-warnings scripts/unit-test.ts && env -i HOME=\"$HOME\" \"$(command -v node)\" --no-warnings scripts/env-test.ts",
+    "install:local": "ray build",
+    "install:cli": "ln -sf \"$PWD/bin/bh\" \"$HOME/.local/bin/bh\" && echo installed ~/.local/bin/bh"
+  }
+}
