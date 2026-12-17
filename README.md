@@ -7,6 +7,20 @@ The same index works from the terminal as `bh`, so Claude Code can search your h
 
 Everything stays on your Mac. Only "Ask Claude" sends titles and sites of up to 250 likely pages to Claude, through your local `claude` login.
 
+## Quick start
+
+Needs macOS, [Raycast](https://raycast.com) and Node.js 22.18 or newer. "Ask Claude" also needs the `claude` CLI, logged in.
+
+```bash
+git clone https://github.com/alialfredji/browser-history-raycast.git
+cd browser-history-raycast
+npm install
+npm run install:local  # build into Raycast
+npm run install:cli    # link bh into ~/.local/bin
+```
+
+Then open Raycast and run **Search Browser History**.
+
 ## Commands
 
 - **Search Browser History**: the list. Empty search shows Today, Yesterday, Last 7 Days, This Month, Earlier.
@@ -27,14 +41,14 @@ Everything stays on your Mac. Only "Ask Claude" sends titles and sites of up to 
 
 ## Ask Claude
 
-- Default model: Haiku (about 2–5 s). Change it in the extension preferences ("Ask Claude Model": Haiku, Sonnet, Opus).
+- Default model: Haiku (about 2 to 5 s). Change it in the extension preferences ("Ask Claude Model": Haiku, Sonnet, Opus).
 - On Claude's results, ⌘K → "Ask Again with Sonnet / Opus" tries a stronger model once, or "Change Default Model…".
 - Terminal: `bh ask "…" --model sonnet`.
 - Runs your local `claude` CLI (your Claude login, no API key).
 
 ## Search
 
-- Part words, any order: `rayc list`, `rms 2830`.
+- Part words, any order: `rayc list`, `pr 2830`.
 - Time words: `today`, `yesterday`, `this week`, `last week`, `this month`, `last month`, `last 3 days`, `2 weeks ago`, `november`, `nov 2025`, `2025`. Swedish: `idag`, `igår`, `förra veckan`.
 - `site:github`, `-word` to leave out.
 - Ranked like the address bar: match quality, then visits, typed-by-hand, and recency.
@@ -45,7 +59,7 @@ Everything stays on your Mac. Only "Ask Claude" sends titles and sites of up to 
 ## Terminal and Claude Code: `bh`
 
 ```bash
-bh search rms 2830
+bh search pr 2830
 bh search pull request yesterday site:github
 bh search --any agent memory last month -n 30
 bh ask "the youtube video about the best raycast extensions"
@@ -61,12 +75,12 @@ Claude Code skill: `skill/browser-history/SKILL.md`, linked into `~/.agents/skil
 
 ```
 Raycast extension / bh CLI
-   │ search (SQLite FTS5 trigram, ~1–40 ms)
+   │ search (SQLite FTS5 trigram, ~1 to 40 ms)
    ▼
 ~/.local/share/browser-history/index.db   (+ icons/ from the browsers' own icon cache)
    │ sync: copy each History file (APFS clone), read only visits newer than the last one
    ▼
-Chrome · Arc · Brave · Edge · Vivaldi · Dia profiles (from "Local State")  ·  ~/Library/Safari/History.db
+Chrome, Arc, Brave, Edge, Vivaldi, Dia profiles (from "Local State")  and  ~/Library/Safari/History.db
 ```
 
 - Uses `node:sqlite` (built into Raycast's Node 22 and Node 26). No native modules.
@@ -78,7 +92,6 @@ Chrome · Arc · Brave · Edge · Vivaldi · Dia profiles (from "Local State")  
 ## Develop
 
 ```bash
-cd ~/dev/projects/browser-history-raycast
 npm install
 npm test               # 35 unit tests on fake browser files + real index and Claude under env -i
 npm run lint
@@ -93,4 +106,4 @@ npm run dev            # hot reload while editing
 env -i HOME="$HOME" "$HOME/Library/Application Support/com.raycast.macos/NodeJS/runtime/22.22.2/bin/node" --no-warnings --experimental-strip-types scripts/env-test.ts
 ```
 
-Icon: `swift scripts/make-icon.swift assets/icon.png`. Plan and mockup: `docs/PLAN.md`, `docs/mockup/index.html`.
+Icon: `swift scripts/make-icon.swift assets/icon.png`. Plan and mockup: [docs/PLAN.md](docs/PLAN.md), `docs/mockup/index.html`.
