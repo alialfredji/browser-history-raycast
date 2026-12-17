@@ -141,7 +141,7 @@ mark{background:rgba(255,200,0,.35);color:inherit;border-radius:3px;padding:0 1p
   <div class="hint"><span>Click the window, then:</span><span>type</span><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span>
     <span><kbd>⌘K</kbd> actions</span><span><kbd>⌘Y</kbd> every visit</span><span><kbd>⌘D</kbd> whole site</span><span><kbd>esc</kbd> back</span></div>
   <div class="try" aria-label="Try a search"><span class="hint" style="margin:0;align-self:center">Try:</span>
-    <button data-q="rms 2830">rms 2830</button><button data-q="rayc list">rayc list</button><button data-q="pull yesterday">pull yesterday</button>
+    <button data-q="billing 2830">rms 2830</button><button data-q="rayc list">rayc list</button><button data-q="pull yesterday">pull yesterday</button>
     <button data-q="site:github">site:github</button><button data-q="sqlite">sqlite</button><button data-q="agents 2025">agents 2025</button></div>
   <p class="hint" style="margin-top:10px">List rows are sample data. Counts in the tables below are real, read from this Mac on 9 Dec.</p>
 
@@ -160,7 +160,7 @@ mark{background:rgba(255,200,0,.35);color:inherit;border-radius:3px;padding:0 1p
   <table>
     <tr><th>Browser · profile</th><th class="n">Pages</th><th class="n">Visits</th><th>Covers</th></tr>
     <tr><td>Chrome · Personal</td><td class="n">18,948</td><td class="n">45,221</td><td class="muted">Jan 2026 to today</td></tr>
-    <tr><td>Chrome · IKEA</td><td class="n">1,835</td><td class="n">4,197</td><td class="muted">Mar to Jun 2026</td></tr>
+    <tr><td>Chrome · Work</td><td class="n">1,835</td><td class="n">4,197</td><td class="muted">Mar to Jun 2026</td></tr>
     <tr><td>Chrome · Socials test</td><td class="n">263</td><td class="n">662</td><td class="muted">Sep to Nov 2026</td></tr>
     <tr><td>Arc · Ali Alfredji</td><td class="n">32,984</td><td class="n">130,659</td><td class="muted">Sep 2024 to Jun 2026</td></tr>
     <tr><td>Arc · Mysocial</td><td class="n">3,060</td><td class="n">7,567</td><td class="muted">Dec 2024 to Jan 2026</td></tr>
@@ -172,7 +172,7 @@ mark{background:rgba(255,200,0,.35);color:inherit;border-radius:3px;padding:0 1p
   <h2>Where Enter takes you</h2>
   <table>
     <tr><th>From</th><th>Enter does</th></tr>
-    <tr><td>Chrome profile</td><td>Opens in that Chrome profile. IKEA links open in IKEA.</td></tr>
+    <tr><td>Chrome profile</td><td>Opens in that Chrome profile. Work links open in Work.</td></tr>
     <tr><td>Brave profile</td><td>Opens in that Brave profile.</td></tr>
     <tr><td>Safari</td><td>Opens in Safari.</td></tr>
     <tr><td>Arc</td><td>My pick: Chrome · Personal, since you left Arc in June. <kbd>⌘O</kbd> still opens it in Arc.</td></tr>
@@ -219,7 +219,7 @@ Chrome · Arc · Brave "History" files · Safari History.db</pre>
 
 <script>
 const B={chrome:{c:'#1a73e8',l:'C',n:'Chrome'},arc:{c:'#e3428f',l:'A',n:'Arc'},brave:{c:'#fb542b',l:'B',n:'Brave'},safari:{c:'#0a84ff',l:'S',n:'Safari'}};
-const SRC=[['','All Browsers'],['chrome|Personal','Chrome · Personal'],['chrome|IKEA','Chrome · IKEA'],['chrome|Socials test','Chrome · Socials test'],['arc|Ali Alfredji','Arc · Ali Alfredji'],['arc|Mysocial','Arc · Mysocial'],['brave|Work','Brave · Work'],['safari|','Safari']];
+const SRC=[['','All Browsers'],['chrome|Personal','Chrome · Personal'],['chrome|Work','Chrome · Work'],['chrome|Socials test','Chrome · Socials test'],['arc|Ali Alfredji','Arc · Ali Alfredji'],['arc|Mysocial','Arc · Mysocial'],['brave|Work','Brave · Work'],['safari|','Safari']];
 const FAV={'github.com':['#24292f','G'],'claude.ai':['#d97757','C'],'developers.raycast.com':['#ff6363','R'],'sqlite.org':['#0f80cc','S'],'linkedin.com':['#0a66c2','in'],
  'admin.shopify.com':['#5e8e3e','S'],'developers.cloudflare.com':['#f38020','C'],'support.apple.com':['#6e6e73',''],'console.aws.amazon.com':['#ff9900','A'],
  'nextjs.org':['#000','N'],'anthropic.com':['#cc785c','A'],'app.mysocial.io':['#7c3aed','m'],'youtube.com':['#ff0000','▶'],'substack.com':['#ff6719','S'],'nodejs.org':['#5fa04e','N']};
@@ -230,10 +230,10 @@ const H=[
  {s:'sqlite fts5 trigram tokenizer',b:'chrome',p:'Personal',at:'2026-12-09T15:31',v:1},
  {t:'SQLite FTS5 Extension',u:'https://sqlite.org/fts5.html',b:'chrome',p:'Personal',at:'2026-12-09T15:33',v:3,ty:0,also:['Arc · Ali Alfredji'],first:'2025-03-02'},
  {t:'Convos for Raycast',u:'https://claude.ai/artifact/HCiK6A3g5RzT5aCHwtz2b5',b:'chrome',p:'Personal',at:'2026-12-09T14:58',v:4,ty:0,m:2,first:'2026-12-09'},
- {t:'KPS-4341: chore: move SharedSecrets to CDK and Node 24 · Pull Request #2830 · inter-ikea/cbf-re-ipex-kp-rms',u:'https://github.com/inter-ikea/cbf-re-ipex-kp-rms/pull/2830',b:'chrome',p:'IKEA',at:'2026-12-09T13:10',v:5,ty:0,first:'2026-12-08'},
+ {t:'PROJ-123: chore: move SharedSecrets to CDK and Node 24 · Pull Request #2830 · acme/billing',u:'https://github.com/acme/billing/pull/2830',b:'chrome',p:'Work',at:'2026-12-09T13:10',v:5,ty:0,first:'2026-12-08'},
  {t:'docs(linkedin): study, playbook and 8-week queue · Pull Request #3 · alialfredji/platform-patterns',u:'https://github.com/alialfredji/platform-patterns/pull/3',b:'chrome',p:'Personal',at:'2026-12-09T11:20',v:4,ty:0,first:'2026-12-08'},
- {t:"Ali's Desk",u:'https://claude.ai/artifact/P7Q3yjQejpkpsB13vqyPhv',b:'chrome',p:'Personal',at:'2026-12-08T21:40',v:30,ty:4,m:6,first:'2026-11-30'},
- {t:'KPS-4349: Remove old RangeCopy code · Pull Request #706 · inter-ikea/cbf-re-ipex-kp-infra',u:'https://github.com/inter-ikea/cbf-re-ipex-kp-infra/pull/706',b:'chrome',p:'IKEA',at:'2026-12-08T16:05',v:7,ty:0,first:'2026-12-08'},
+ {t:'My dashboard',u:'https://claude.ai/artifact/example',b:'chrome',p:'Personal',at:'2026-12-08T21:40',v:30,ty:4,m:6,first:'2026-11-30'},
+ {t:'PROJ-124: Remove old RangeCopy code · Pull Request #706 · acme/infra',u:'https://github.com/acme/infra/pull/706',b:'chrome',p:'Work',at:'2026-12-08T16:05',v:7,ty:0,first:'2026-12-08'},
  {s:'raycast open url in chrome profile',b:'chrome',p:'Personal',at:'2026-12-08T10:12',v:1},
  {t:'Contact form: ask the right things once · Pull Request #84 · alialfredji/studio-site',u:'https://github.com/alialfredji/studio-site/pull/84',b:'chrome',p:'Personal',at:'2026-12-08T09:30',v:2,ty:0,first:'2026-12-08'},
  {t:'Products · Zaylas · Shopify',u:'https://admin.shopify.com/store/zaylas/products',b:'chrome',p:'Personal',at:'2026-12-06T19:02',v:41,ty:6,first:'2026-02-11'},
@@ -241,7 +241,7 @@ const H=[
  {t:'Building Raycast extensions with React, start to finish',u:'https://www.youtube.com/watch?v=sample',b:'chrome',p:'Personal',at:'2026-12-03T22:10',v:1,ty:0,first:'2026-12-03'},
  {t:'Control access to files and folders on Mac · Apple Support',u:'https://support.apple.com/guide/mac-help/control-access-to-files-and-folders',b:'safari',p:'',at:'2026-11-27T12:08',v:2,ty:0,first:'2026-11-27'},
  {t:'Node.js · SQLite (node:sqlite)',u:'https://nodejs.org/api/sqlite.html',b:'chrome',p:'Personal',at:'2026-11-20T09:15',v:2,ty:0,first:'2026-11-20'},
- {t:'Lambda · Function URLs · AWS Console',u:'https://eu-west-1.console.aws.amazon.com/lambda/home#/functions',b:'chrome',p:'IKEA',at:'2026-06-12T10:40',v:18,ty:2,first:'2026-03-25'},
+ {t:'Lambda · Function URLs · AWS Console',u:'https://eu-west-1.console.aws.amazon.com/lambda/home#/functions',b:'chrome',p:'Work',at:'2026-06-12T10:40',v:18,ty:2,first:'2026-03-25'},
  {t:'App Router: Getting Started · Next.js',u:'https://nextjs.org/docs/app/getting-started',b:'arc',p:'Ali Alfredji',at:'2026-03-14T20:02',v:14,ty:1,first:'2025-01-10'},
  {t:'Dashboard · mysocial',u:'https://app.mysocial.io/dashboard',b:'arc',p:'Mysocial',at:'2026-01-19T22:31',v:212,ty:38,first:'2024-12-07'},
  {t:'Building effective agents · Anthropic',u:'https://www.anthropic.com/engineering/building-effective-agents',b:'arc',p:'Ali Alfredji',at:'2025-10-02T08:44',v:5,ty:0,also:['Chrome · Personal'],first:'2025-01-04'},
@@ -314,7 +314,7 @@ function run(label){const h=view[sel];if(!h)return;closeActions();
   if(label.startsWith('Show Everything')){$('q').value='site:'+h.d;sel=0;render();$('q').focus();return}
   if(label.startsWith('Copy'))return hud(label.replace('Copy ','Copied '));
   if(label.startsWith('Hide'))return hud(h.d+' hidden. Undo in preferences.');
-  if(label.startsWith('Open in Another'))return hud('Picker: Chrome · Personal, Chrome · IKEA, Arc, Brave · Work, Safari');
+  if(label.startsWith('Open in Another'))return hud('Picker: Chrome · Personal, Chrome · Work, Arc, Brave · Work, Safari');
   hud(label+'…  (window closes)')}
 function openActions(){const h=view[sel];if(!h)return;actSel=0;
   $('pop').innerHTML=`<div class="h">${esc(h.t)}</div>`+actions(h).map(([l,k],i)=>`<div class="act${i===0?' sel':''}" data-l="${esc(l)}"><span>${esc(l)}</span>${k.split(' ').map(x=>`<kbd>${x}</kbd>`).join('')}</div>`).join('');rc.classList.add('actions')}

@@ -7,9 +7,9 @@ export interface Source {
   browser: BrowserKind;
   /** Chromium profile folder ("Default", "Profile 2"); empty for Safari. */
   profileDir: string;
-  /** Name the person gave the profile ("Personal", "IKEA"); empty for Safari. */
+  /** Name the person gave the profile ("Personal", "Work"); empty for Safari. */
   profileName: string;
-  /** "Chrome · IKEA", "Safari". */
+  /** "Chrome · Work", "Safari". */
   label: string;
   historyPath: string;
   faviconsPath?: string;

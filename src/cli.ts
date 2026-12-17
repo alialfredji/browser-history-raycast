@@ -46,7 +46,7 @@ Options:
   --no-sync       Don't refresh the index first (it refreshes if older than 5 minutes).
 
 Examples:
-  bh search rms 2830
+  bh search billing 2830
   bh search pull request yesterday site:github
   bh search --any vector database postgres --limit 30
   bh ask "the article about agent memory I read last month"
@@ -257,7 +257,7 @@ async function main() {
       console.log(HELP);
       return;
     default:
-      // `bh rms 2830` = search
+      // `bh billing 2830` = search
       process.argv.splice(2, 0, "search");
       return main();
   }

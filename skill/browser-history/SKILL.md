@@ -6,7 +6,7 @@ description: Search Ali's own browser history (Chrome, Arc, Brave, Safari, every
 # Browser history (`bh`)
 
 `bh` searches one local index of every browser and profile on this Mac:
-Chrome (Personal, IKEA, …), Arc, Brave (Work) and Safari. About 60,000 pages back to 2024.
+Chrome (Personal, Work, …), Arc, Brave and Safari. About 60,000 pages back to 2024.
 It is the same index the Raycast "Search Browser History" command uses.
 It refreshes itself before a search if older than 5 minutes (Safari rows come from Raycast's refresh).
 
@@ -23,7 +23,7 @@ bh sources                    # browsers, profiles, page counts
 ```
 
 Add `--json` when you need to parse results, `-n 30` for more, `--browser chrome|arc|brave|safari`
-or `--browser "chrome:Profile 2"` (IKEA) to limit, `--noise` to include login and redirect pages.
+or `--browser "chrome:Profile 2"` (the Work profile) to limit, `--noise` to include login and redirect pages.
 
 Filters can go inside the words:
 `today`, `yesterday`, `this week`, `last week`, `this month`, `last month`, `last 3 days`, `2 weeks ago`,
@@ -31,7 +31,7 @@ Filters can go inside the words:
 
 ## How to search well
 
-1. Start narrow with 2–3 distinctive words: `bh search rms 2830`, `bh search shopify theme preview`.
+1. Start narrow with 2–3 distinctive words: `bh search billing 2830`, `bh search shopify theme preview`.
 2. No hits: fewer words, shorter parts (`kubern` not `kubernetes cluster`), or `--any`.
 3. Remembered when? Add a time word: `bh search pull request yesterday site:github`.
 4. Only a fuzzy memory ("the article about agent memory")? Use `bh search --any agent memory last month -n 30`
@@ -41,8 +41,8 @@ Filters can go inside the words:
 Results look like:
 
 ```
-[16282] KPS-4341: chore: move SharedSecrets to CDK and Node 24 · Pull Request #2830 · inter-ikea/cbf-re-ipex-kp-rms
-     https://github.com/inter-ikea/cbf-re-ipex-kp-rms/pull/2830
+[16282] PROJ-123: chore: move SharedSecrets to CDK and Node 24 · Pull Request #2830 · acme/billing
+     https://github.com/acme/billing/pull/2830
      2026-12-09 14:17 · 28 visits · Chrome · Personal
 ```
 

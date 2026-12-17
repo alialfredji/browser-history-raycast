@@ -81,8 +81,8 @@ t("skips browser-internal links", () => {
 const NOW = new Date(2026, 11, 9, 16, 0).getTime(); // Wed 9 Dec 2026
 const day = (y: number, m: number, d: number) => new Date(y, m, d).getTime();
 t("plain words", () => {
-  const q = parseQuery("rms 2830", NOW);
-  assert.deepEqual(q.words, ["rms", "2830"]);
+  const q = parseQuery("billing 2830", NOW);
+  assert.deepEqual(q.words, ["billing", "2830"]);
   assert.equal(q.range, undefined);
 });
 t("yesterday, today, igår", () => {
@@ -165,12 +165,12 @@ t("often used and recent pages rank higher on equal text", () => {
 // ------------------------------------------------------------ open
 const targets = [
   { id: "chrome:Default", title: "Chrome · Personal", browser: "chrome" as const, appPath: "/A/Chrome.app", profileDir: "Default" },
-  { id: "chrome:Profile 2", title: "Chrome · IKEA", browser: "chrome" as const, appPath: "/A/Chrome.app", profileDir: "Profile 2" },
+  { id: "chrome:Profile 2", title: "Chrome · Work", browser: "chrome" as const, appPath: "/A/Chrome.app", profileDir: "Profile 2" },
   { id: "arc", title: "Arc", browser: "arc" as const, appPath: "/A/Arc.app" },
   { id: "safari", title: "Safari", browser: "safari" as const, appPath: "/A/Safari.app" },
 ];
 t("Enter opens in the profile it came from", () => {
-  assert.equal(defaultTarget({ sources: ["chrome:Profile 2"] }, targets, { arcOpensIn: "chrome" })!.title, "Chrome · IKEA");
+  assert.equal(defaultTarget({ sources: ["chrome:Profile 2"] }, targets, { arcOpensIn: "chrome" })!.title, "Chrome · Work");
   assert.equal(defaultTarget({ sources: ["safari"] }, targets, { arcOpensIn: "chrome" })!.id, "safari");
 });
 t("Arc pages open in Chrome unless set to Arc", () => {
@@ -229,7 +229,7 @@ function fakeSafari(path: string, rows: { id: number; url: string; title: string
 }
 
 const chromeFile = join(tmp, "Chrome/Default/History");
-const ikeaFile = join(tmp, "Chrome/Profile 2/History");
+const workFile = join(tmp, "Chrome/Profile 2/History");
 const safariFile = join(tmp, "Safari/History.db");
 mkdirSync(join(tmp, "Safari"), { recursive: true });
 const H = 3_600_000;
@@ -240,8 +240,8 @@ fakeChrome(chromeFile, [
   { id: 4, url: "https://claude.ai/artifact/abc?via=auto_preview", title: "Convos for Raycast", t: NOW - 26 * H },
   { id: 5, url: "https://claude.ai/artifact/abc#now", title: "Convos for Raycast", t: NOW - 3 * H },
 ]);
-fakeChrome(ikeaFile, [
-  { id: 1, url: "https://github.com/inter-ikea/cbf-re-ipex-kp-rms/pull/2830", title: "KPS-4341: move SharedSecrets · Pull Request #2830", t: NOW - 25 * H },
+fakeChrome(workFile, [
+  { id: 1, url: "https://github.com/acme/billing/pull/2830", title: "PROJ-123: move SharedSecrets · Pull Request #2830", t: NOW - 25 * H },
 ]);
 fakeSafari(safariFile, [
   { id: 1, url: "https://claude.ai/artifact/abc", title: "Convos for Raycast", t: NOW - 30 * H },
@@ -259,7 +259,7 @@ const src = (id: string, label: string, historyPath: string, format: "chromium" 
 });
 const SOURCES = [
   src("chrome:Default", "Chrome · Personal", chromeFile, "chromium"),
-  src("chrome:Profile 2", "Chrome · IKEA", ikeaFile, "chromium"),
+  src("chrome:Profile 2", "Chrome · Work", workFile, "chromium"),
   src("safari", "Safari", safariFile, "safari"),
 ];
 
@@ -283,7 +283,7 @@ t("same page in three links and two browsers is one row", () => {
 });
 t("part words in any order", () => {
   assert.equal(store.search(parseQuery("list rayc", NOW), { now: NOW })[0].title, "List | Raycast API");
-  assert.equal(store.search(parseQuery("rms 2830", NOW), { now: NOW })[0].sources[0], "chrome:Profile 2");
+  assert.equal(store.search(parseQuery("billing 2830", NOW), { now: NOW })[0].sources[0], "chrome:Profile 2");
 });
 t("noise hidden unless asked", () => {
   assert.equal(store.search(parseQuery("sign", NOW), { now: NOW }).length, 0);
@@ -296,7 +296,7 @@ t("google search is a search row", () => {
 });
 t("time words filter by visits in the range", () => {
   const y = store.search(parseQuery("yesterday", NOW), { now: NOW });
-  assert.ok(y.some((p) => p.title.includes("KPS-4341")));
+  assert.ok(y.some((p) => p.title.includes("PROJ-123")));
   assert.ok(y.some((p) => p.title === "Convos for Raycast"));
   assert.ok(!y.some((p) => p.title.startsWith("List")));
   assert.equal(store.search(parseQuery("agents 2025", NOW), { now: NOW })[0].title, "Building effective agents");
@@ -311,11 +311,11 @@ t("site filter and excluded words", () => {
 });
 t("hide a site, forget a page", () => {
   store.hideHost("github.com");
-  assert.equal(store.search(parseQuery("rms", NOW), {}).length, 0);
+  assert.equal(store.search(parseQuery("billing", NOW), {}).length, 0);
   store.unhideHost("github.com");
-  const p = store.search(parseQuery("rms", NOW), {})[0];
+  const p = store.search(parseQuery("billing", NOW), {})[0];
   store.forgetPage(p.id);
-  assert.equal(store.search(parseQuery("rms", NOW), {}).length, 0);
+  assert.equal(store.search(parseQuery("billing", NOW), {}).length, 0);
 });
 t("new visits are picked up incrementally", () => {
   const db = new DatabaseSync(chromeFile);

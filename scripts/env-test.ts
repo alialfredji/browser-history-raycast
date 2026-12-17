@@ -22,7 +22,7 @@ const st = stats();
 assert.ok(st.pages > 100, "index looks empty");
 console.log(`ok index: ${st.pages} pages, ${st.searches} searches, ${st.visits} visits`);
 
-for (const q of ["github", "rms 2830", "yesterday", "site:github pull last week", "november"]) {
+for (const q of ["github", "billing 2830", "yesterday", "site:github pull last week", "november"]) {
   t0 = performance.now();
   const hits = search(parseQuery(q), { limit: 120 });
   const ms = performance.now() - t0;
