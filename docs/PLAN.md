@@ -13,9 +13,9 @@ Press Enter and it opens in the same browser and profile it came from.
 
 One Raycast command: **Search Browser History**.
 
-- Type a few letters in any order. `rms 2830` finds "KPS-4341 … Pull Request #2830 · cbf-re-ipex-kp-rms".
+- Type a few letters in any order. `billing 2830` finds "PROJ-123 … Pull Request #2830 · acme/billing".
 - Empty search shows Today, Yesterday, Last 7 Days, Earlier.
-- Dropdown: All Browsers, or one browser and profile (Chrome · IKEA, Arc · Mysocial, …).
+- Dropdown: All Browsers, or one browser and profile (Chrome · Work, Arc · Mysocial, …).
 - Right pane: title, link, browser and profile, last visit, how many visits, which other browsers have it.
 - `↵` opens it where it came from. `⌘K` shows all actions.
 
@@ -47,7 +47,7 @@ Actions (`⌘K`):
 | Browser · profile | Pages | Visits | Covers |
 |---|---|---|---|
 | Chrome · Personal | 18,948 | 45,221 | Jan 2026 to today |
-| Chrome · IKEA | 1,835 | 4,197 | Mar to Jun 2026 |
+| Chrome · Work | 1,835 | 4,197 | Mar to Jun 2026 |
 | Chrome · Socials test | 263 | 662 | Sep to Nov 2026 |
 | Arc · Ali Alfredji | 32,984 | 130,659 | Sep 2024 to Jun 2026 |
 | Arc · Mysocial | 3,060 | 7,567 | Dec 2024 to Jan 2026 |
@@ -63,7 +63,7 @@ Private windows are never saved by any browser, so they can't be searched.
 
 | From | Enter does |
 |---|---|
-| Chrome profile | `open -na "Google Chrome" --args --profile-directory="Profile 2" <url>`. IKEA links open in the IKEA profile. |
+| Chrome profile | `open -na "Google Chrome" --args --profile-directory="Profile 2" <url>`. Work links open in the Work profile. |
 | Brave profile | Same, with Brave. |
 | Safari | Opens in Safari. |
 | Arc | You stopped using Arc in June. My pick: open in Chrome · Personal. `⌘O` can still open it in Arc. |
